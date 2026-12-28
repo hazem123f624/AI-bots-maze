@@ -1,0 +1,12 @@
+{
+  "event_id": "evt_00000001",
+  "schema_version": "1.0",
+  "project_id": "project_123",
+  "agent_id": "agent_456",
+  "event_type": "agent.connected",
+  "severity": "info",
+  "timestamp": "2026-12-28T10:30:00Z",
+  "source": {
+    "integration": "agent"
+  }
+}

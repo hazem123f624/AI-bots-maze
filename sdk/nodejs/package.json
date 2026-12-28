@@ -1,0 +1,11 @@
+{
+  "name": "@dsf/sdk",
+  "version": "1.0.0",
+  "description": "Node.js adapter for the Deception Security Framework Local Agent",
+  "private": true,
+  "type": "module",
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.js" } },
+  "types": "./src/index.d.ts",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.js" }
+}

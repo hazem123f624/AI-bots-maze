@@ -1,0 +1,83 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-24.04 # it has PostgreSQL 16 installed, which the tests find
+    timeout-minutes: 30
+    env:
+      # Database tests must run here, not skip.
+      DSF_REQUIRE_DATABASE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - run: make tidy-check
+      - run: make check
+      - run: make fuzz FUZZTIME=30s
+      - run: make vuln
+
+  dashboard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: make dashboard
+      - run: npm audit --audit-level=high
+        working-directory: dashboard
+
+  sdks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: composer install --no-interaction --no-progress
+        working-directory: sdk/php
+      - run: composer install --no-interaction --no-progress
+        working-directory: examples/laravel
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: examples/express
+      - run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+        working-directory: examples/fastapi
+      - run: make test-sdks
+
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ./scripts/docker-secrets.sh
+      - run: docker compose up --detach --build --wait --wait-timeout 120
+      - run: curl --fail --cacert secrets/tls_cert --retry 20 --retry-delay 2 --retry-all-errors https://localhost:8443/healthz
+      - if: failure()
+        run: docker compose logs

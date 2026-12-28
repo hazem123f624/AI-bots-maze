@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<admin environment="production">
+  <console url="https://admin.{{.Company.Domain}}/"/>
+  <operator name="ops-admin" access="{{canary "admin_access"}}"/>
+{{range .Links}}  <!-- see {{.Path}} -->
+{{end -}}
+</admin>

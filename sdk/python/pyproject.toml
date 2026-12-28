@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dsf-agent-sdk"
+version = "1.0.0"
+description = "Python adapter for the Deception Security Framework Local Agent"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+packages = ["dsf_agent"]

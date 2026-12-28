@@ -1,0 +1,34 @@
+[Unit]
+Description=DSF local agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/dsf-agent run -config /etc/dsf/dsf.json
+# The agent owns its data directory and nothing else. Applications that talk to
+# it must run as this user, or be let in with agent.socket and agent.socket_mode.
+User=dsf-agent
+Group=dsf-agent
+StateDirectory=dsf-agent
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=5s
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

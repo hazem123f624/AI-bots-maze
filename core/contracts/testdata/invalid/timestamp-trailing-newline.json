@@ -1,0 +1,19 @@
+{
+  "event_id": "evt_00000001",
+  "schema_version": "1.0",
+  "project_id": "project_123",
+  "agent_id": "agent_456",
+  "event_type": "decoy.file.accessed",
+  "severity": "high",
+  "resource_id": "decoy_789",
+  "timestamp": "2026-12-28T10:30:00Z\n",
+  "source": {
+    "integration": "php-sdk",
+    "process": "application",
+    "environment": "production"
+  },
+  "metadata": {
+    "decoy_type": "credential",
+    "interaction": "read"
+  }
+}

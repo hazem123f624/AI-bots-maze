@@ -1,0 +1,13 @@
+**/node_modules
+**/vendor
+**/.venv
+dashboard/dist
+bin
+dist
+data
+*.db
+.env
+.env.*
+.git
+.idea
+secrets

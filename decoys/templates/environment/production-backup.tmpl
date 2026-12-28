@@ -1,0 +1,8 @@
+# copied before the last release
+APP_ENV=production
+DATABASE_URL=postgres://app_service:{{canary "database_password"}}@db-primary.{{.Company.Domain}}:5432/{{.Company.Slug}}
+API_TOKEN={{canary "api_token"}}
+DEPLOY_TOKEN={{canary "deployment_token"}}
+REDIS_HOST=198.51.100.17
+{{range .Links}}# moved to {{.Path}}
+{{end -}}

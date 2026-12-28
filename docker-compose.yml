@@ -1,0 +1,62 @@
+# The central server and its database. Agents run on the hosts they protect,
+# not here. First read docs/installation/SERVER.md: the secrets directory has to
+# be filled before the first start.
+name: dsf
+
+services:
+  database:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dsf
+      POSTGRES_DB: dsf
+      POSTGRES_PASSWORD_FILE: /run/secrets/database_password
+    secrets: [database_password]
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "dsf", "-d", "dsf"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  server:
+    build:
+      context: .
+      dockerfile: deployment/docker/Dockerfile
+    image: dsf-server:1.0.0-rc.1
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8443:8443"
+    secrets: [database_url, secret_key, tls_cert, tls_key]
+    volumes:
+      - ./deployment/docker/server.json:/etc/dsf/server.json:ro
+    networks: [internal, outside]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+secrets:
+  database_password:
+    file: ./secrets/database_password
+  database_url:
+    file: ./secrets/database_url
+  secret_key:
+    file: ./secrets/secret_key
+  tls_cert:
+    file: ./secrets/tls_cert
+  tls_key:
+    file: ./secrets/tls_key
+
+volumes:
+  database:
+
+networks:
+  # The database can reach nothing outside.
+  internal:
+    internal: true
+  outside:

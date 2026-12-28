@@ -1,0 +1,7 @@
+; {{.Company.Name}} production settings (old)
+debug = false
+base_url = https://{{.Company.Domain}}
+admin_access = {{canary "admin_access"}}
+session_store = 198.51.100.23
+{{range .Links}}; see {{.Path}}
+{{end -}}

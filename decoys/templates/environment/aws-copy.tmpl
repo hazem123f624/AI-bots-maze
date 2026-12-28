@@ -1,0 +1,7 @@
+AWS_DEFAULT_REGION=example-region-1
+AWS_ENDPOINT_URL=https://storage.{{.Company.Domain}}
+AWS_ACCESS_KEY_ID={{.Company.Slug}}-backup
+AWS_SECRET_ACCESS_KEY={{canary "cloud_access_key"}}
+AWS_BUCKET={{.Company.Slug}}-backups
+{{range .Links}}# see {{.Path}}
+{{end -}}

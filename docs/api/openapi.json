@@ -1,0 +1,2835 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "DSF Central API",
+  "version": "1.0.0-rc.1",
+  "description": "Lists take limit (1-200, default 50) and return next_cursor. A thing that belongs to another organisation answers 404. Bodies are limited to 64 KiB, 1 MiB for agents. Rate limits answer 429 with Retry-After."
+ },
+ "paths": {
+  "/healthz": {
+   "get": {
+    "summary": "Liveness and database reachability",
+    "x-access": "public",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/login": {
+   "post": {
+    "summary": "Sign in; sets the session cookie",
+    "x-access": "public",
+    "security": [],
+    "parameters": [
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/User"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/logout": {
+   "post": {
+    "summary": "Sign out",
+    "x-access": "viewer",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "parameters": [
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/me": {
+   "get": {
+    "summary": "The signed-in user",
+    "x-access": "viewer",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/User"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/password": {
+   "post": {
+    "summary": "Change your password; ends your other sessions",
+    "x-access": "viewer",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "parameters": [
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "current_password": {
+          "type": "string"
+         },
+         "new_password": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 256
+         }
+        },
+        "required": [
+         "current_password",
+         "new_password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/overview": {
+   "get": {
+    "summary": "Summary of the organisation or one project",
+    "x-access": "viewer",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Overview"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects": {
+   "get": {
+    "summary": "List projects",
+    "x-access": "viewer",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Project"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create a project",
+    "x-access": "admin",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the admin role or higher.",
+    "parameters": [
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "retention_days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Project"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}": {
+   "get": {
+    "summary": "A project",
+    "x-access": "viewer",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Project"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/events": {
+   "get": {
+    "summary": "Events, newest first",
+    "x-access": "viewer",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "severity",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "agent_id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "actor_ref",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "resource_id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Event"
+           }
+          },
+          "next_cursor": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/incidents": {
+   "get": {
+    "summary": "Incidents, latest activity first",
+    "x-access": "viewer",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "priority",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Incident"
+           }
+          },
+          "next_cursor": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/agents": {
+   "get": {
+    "summary": "Agents",
+    "x-access": "viewer",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Agent"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/decoys": {
+   "get": {
+    "summary": "Decoys as agents report them",
+    "x-access": "viewer",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Decoy"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/canaries": {
+   "get": {
+    "summary": "Canary identifiers and state",
+    "x-access": "viewer",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Canary"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/policies": {
+   "get": {
+    "summary": "Correlation policy",
+    "x-access": "viewer",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Policy"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Replace the correlation policy",
+    "x-access": "admin",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the admin role or higher.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Policy"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Policy"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/enrolment-tokens": {
+   "post": {
+    "summary": "Single-use token to register one agent",
+    "x-access": "admin",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the admin role or higher.",
+    "responses": {
+     "201": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "token": {
+           "type": "string"
+          },
+          "expires_in_seconds": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/alert-rules": {
+   "get": {
+    "summary": "Alert rules",
+    "x-access": "viewer",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/AlertRule"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create an alert rule",
+    "x-access": "admin",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the admin role or higher.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "channel": {
+          "type": "string",
+          "enum": [
+           "dashboard",
+           "email",
+           "slack",
+           "discord",
+           "webhook"
+          ]
+         },
+         "target": {
+          "type": "string"
+         },
+         "secret": {
+          "type": "string"
+         },
+         "min_priority": {
+          "type": "string",
+          "enum": [
+           "low",
+           "medium",
+           "high",
+           "critical"
+          ]
+         }
+        },
+        "required": [
+         "name",
+         "channel",
+         "min_priority"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlertRule"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/notifications": {
+   "get": {
+    "summary": "Notification history",
+    "x-access": "viewer",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Notification"
+           }
+          },
+          "next_cursor": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/incidents/{id}": {
+   "get": {
+    "summary": "An incident and its events",
+    "x-access": "viewer",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "incident": {
+           "$ref": "#/components/schemas/Incident"
+          },
+          "events": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Event"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "summary": "Set the status",
+    "x-access": "analyst",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the analyst role or higher.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "acknowledged",
+           "investigating",
+           "resolved",
+           "false_positive"
+          ]
+         }
+        },
+        "required": [
+         "status"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "incident": {
+           "$ref": "#/components/schemas/Incident"
+          },
+          "events": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Event"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/alert-rules/{id}": {
+   "patch": {
+    "summary": "Change a rule",
+    "x-access": "admin",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the admin role or higher.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "min_priority": {
+          "type": "string",
+          "enum": [
+           "low",
+           "medium",
+           "high",
+           "critical"
+          ]
+         },
+         "enabled": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlertRule"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a rule and its history",
+    "x-access": "admin",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the admin role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/notifications/{id}/acknowledge": {
+   "post": {
+    "summary": "Acknowledge",
+    "x-access": "analyst",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the analyst role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/agents/{id}/health": {
+   "get": {
+    "summary": "Agent health",
+    "x-access": "viewer",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Agent"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/agents/{id}/rotate-token": {
+   "post": {
+    "summary": "Replace an agent's token",
+    "x-access": "admin",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the admin role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "token": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/agents/{id}": {
+   "delete": {
+    "summary": "Revoke an agent",
+    "x-access": "admin",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the admin role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/users": {
+   "get": {
+    "summary": "Users",
+    "x-access": "admin",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the admin role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/User"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create a user",
+    "x-access": "owner",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the owner role or higher.",
+    "parameters": [
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 256
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "owner",
+           "admin",
+           "analyst",
+           "viewer"
+          ]
+         }
+        },
+        "required": [
+         "email",
+         "password",
+         "role"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/User"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/users/{id}": {
+   "delete": {
+    "summary": "Disable a user",
+    "x-access": "owner",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "X-DSF-CSRF",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Any non-empty value"
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the owner role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/audit-logs": {
+   "get": {
+    "summary": "Audit log",
+    "x-access": "admin",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the admin role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/AuditEntry"
+           }
+          },
+          "next_cursor": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/system": {
+   "get": {
+    "summary": "Server settings",
+    "x-access": "viewer",
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "description": "Needs the viewer role or higher.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "event_schema_version": {
+           "type": "string"
+          },
+          "session_hours": {
+           "type": "number"
+          },
+          "default_policy": {
+           "$ref": "#/components/schemas/Policy"
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/agents/register": {
+   "post": {
+    "summary": "Register an agent",
+    "x-access": "enrolment",
+    "security": [
+     {
+      "enrolmentToken": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "agent_id": {
+           "type": "string"
+          },
+          "project_id": {
+           "type": "string"
+          },
+          "token": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/agents/heartbeat": {
+   "post": {
+    "summary": "Agent health and inventory",
+    "x-access": "agent",
+    "security": [
+     {
+      "agentToken": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Heartbeat"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "protocol_version": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/events/batch": {
+   "post": {
+    "summary": "Upload events; repeating is harmless",
+    "x-access": "agent",
+    "security": [
+     {
+      "agentToken": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Batch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BatchResult"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "400, 401, 403, 404, 409, 413, 415, 422, 429 or 500",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       }
+      }
+     },
+     "protocol_version": {
+      "type": "string",
+      "description": "Present on agent routes"
+     }
+    }
+   },
+   "User": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "organization_id": {
+      "type": "string"
+     },
+     "organization": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "owner",
+       "admin",
+       "analyst",
+       "viewer"
+      ]
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "disabled_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Project": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "organization_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "retention_days": {
+      "type": "integer"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Agent": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "project_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "last_seen_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "version": {
+      "type": "string"
+     },
+     "health": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "revoked_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "online": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Event": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string"
+     },
+     "event_id": {
+      "type": "string"
+     },
+     "agent_id": {
+      "type": "string"
+     },
+     "event_type": {
+      "type": "string"
+     },
+     "severity": {
+      "type": "string"
+     },
+     "resource_id": {
+      "type": "string"
+     },
+     "resource_kind": {
+      "type": "string"
+     },
+     "actor_ref": {
+      "type": "string"
+     },
+     "integration": {
+      "type": "string"
+     },
+     "group_key": {
+      "type": "string"
+     },
+     "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "observed_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "ingested_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "event": {
+      "type": "object",
+      "properties": {},
+      "description": "The validated event, see docs/api/EVENT_SCHEMA.md"
+     }
+    }
+   },
+   "Contribution": {
+    "type": "object",
+    "properties": {
+     "indicator": {
+      "type": "string"
+     },
+     "points": {
+      "type": "integer"
+     },
+     "explanation": {
+      "type": "string"
+     },
+     "event_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "Incident": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "project_id": {
+      "type": "string"
+     },
+     "group_key": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "acknowledged",
+       "investigating",
+       "resolved",
+       "false_positive"
+      ]
+     },
+     "priority": {
+      "type": "string",
+      "enum": [
+       "low",
+       "medium",
+       "high",
+       "critical"
+      ]
+     },
+     "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "assessment": {
+      "type": "object",
+      "properties": {
+       "score": {
+        "type": "integer"
+       },
+       "priority": {
+        "type": "string",
+        "enum": [
+         "low",
+         "medium",
+         "high",
+         "critical"
+        ]
+       },
+       "contributions": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/Contribution"
+        }
+       },
+       "rules": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "incident": {
+        "type": "boolean"
+       },
+       "grouped_by": {
+        "type": "string"
+       }
+      }
+     },
+     "first_event_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "last_event_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "resolved_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Decoy": {
+    "type": "object",
+    "properties": {
+     "agent_id": {
+      "type": "string"
+     },
+     "resource_id": {
+      "type": "string"
+     },
+     "set_id": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Canary": {
+    "type": "object",
+    "properties": {
+     "agent_id": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     },
+     "set_id": {
+      "type": "string"
+     },
+     "resource_id": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Policy": {
+    "type": "object",
+    "properties": {
+     "window_seconds": {
+      "type": "integer"
+     },
+     "weights": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer"
+      }
+     },
+     "enumeration_count": {
+      "type": "integer"
+     },
+     "enumeration_seconds": {
+      "type": "integer"
+     },
+     "probing_count": {
+      "type": "integer"
+     },
+     "incident_threshold": {
+      "type": "integer"
+     },
+     "medium_score": {
+      "type": "integer"
+     },
+     "high_score": {
+      "type": "integer"
+     },
+     "critical_score": {
+      "type": "integer"
+     },
+     "rules": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "all": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "priority": {
+         "type": "string",
+         "enum": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "AlertRule": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "project_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "channel": {
+      "type": "string",
+      "enum": [
+       "dashboard",
+       "email",
+       "slack",
+       "discord",
+       "webhook"
+      ]
+     },
+     "min_priority": {
+      "type": "string",
+      "enum": [
+       "low",
+       "medium",
+       "high",
+       "critical"
+      ]
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "destination": {
+      "type": "string",
+      "description": "Masked"
+     },
+     "signed": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Notification": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "project_id": {
+      "type": "string"
+     },
+     "incident_id": {
+      "type": "string"
+     },
+     "rule_id": {
+      "type": "string"
+     },
+     "rule_name": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "channel": {
+      "type": "string",
+      "enum": [
+       "dashboard",
+       "email",
+       "slack",
+       "discord",
+       "webhook"
+      ]
+     },
+     "priority": {
+      "type": "string",
+      "enum": [
+       "low",
+       "medium",
+       "high",
+       "critical"
+      ]
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "sent",
+       "failed"
+      ]
+     },
+     "attempts": {
+      "type": "integer"
+     },
+     "last_error": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "sent_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "acknowledged_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "acknowledged_by": {
+      "type": "string"
+     }
+    }
+   },
+   "AuditEntry": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "project_id": {
+      "type": "string"
+     },
+     "actor": {
+      "type": "string"
+     },
+     "action": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string"
+     },
+     "ip": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Overview": {
+    "type": "object",
+    "properties": {
+     "projects": {
+      "type": "integer"
+     },
+     "agents": {
+      "type": "integer"
+     },
+     "agents_online": {
+      "type": "integer"
+     },
+     "events_24h": {
+      "type": "integer"
+     },
+     "event_types_24h": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "count": {
+         "type": "integer"
+        }
+       }
+      }
+     },
+     "open_incidents_by_priority": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "count": {
+         "type": "integer"
+        }
+       }
+      }
+     },
+     "recent_incidents": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Incident"
+      }
+     }
+    }
+   },
+   "Heartbeat": {
+    "type": "object",
+    "properties": {
+     "protocol_version": {
+      "type": "string",
+      "const": "1.0"
+     },
+     "project_id": {
+      "type": "string"
+     },
+     "agent_id": {
+      "type": "string"
+     },
+     "version": {
+      "type": "string"
+     },
+     "health": {
+      "type": "object",
+      "properties": {}
+     },
+     "inventory": {
+      "type": "object",
+      "properties": {
+       "decoys": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/Decoy"
+        }
+       },
+       "canaries": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/Canary"
+        }
+       }
+      },
+      "description": "Identifiers and state only; never values or fingerprints"
+     }
+    },
+    "required": [
+     "protocol_version",
+     "project_id",
+     "agent_id"
+    ]
+   },
+   "Batch": {
+    "type": "object",
+    "properties": {
+     "protocol_version": {
+      "type": "string",
+      "const": "1.0"
+     },
+     "project_id": {
+      "type": "string"
+     },
+     "agent_id": {
+      "type": "string"
+     },
+     "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {}
+        },
+        "received_at": {
+         "type": "string",
+         "format": "date-time"
+        },
+        "resource_registered": {
+         "type": "boolean"
+        },
+        "resource_kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "event"
+       ]
+      }
+     }
+    },
+    "required": [
+     "protocol_version",
+     "project_id",
+     "agent_id",
+     "events"
+    ]
+   },
+   "BatchResult": {
+    "type": "object",
+    "properties": {
+     "protocol_version": {
+      "type": "string"
+     },
+     "accepted": {
+      "type": "integer"
+     },
+     "duplicates": {
+      "type": "integer"
+     },
+     "rejected": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "event_id": {
+         "type": "string"
+        },
+        "reason": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "securitySchemes": {
+   "session": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "dsf_session"
+   },
+   "agentToken": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "dsfa_..."
+   },
+   "enrolmentToken": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "dsfe_..., single use"
+   }
+  }
+ }
+}

@@ -1,0 +1,6 @@
+[default]
+endpoint = https://storage.{{.Company.Domain}}
+access_key_id = {{.Company.Slug}}-backup
+secret_access_key = {{canary "cloud_access_key"}}
+{{range .Links}}# full settings: {{.Path}}
+{{end -}}

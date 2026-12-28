@@ -1,0 +1,22 @@
+{
+  "user_records": 25,
+  "files": [
+    {"template": "environment/app", "path": "fake.env", "links": ["database-backup.copy", "cloud-access.copy", "admin-config.copy"]},
+    {"template": "database/dump", "links": ["fake-db-credentials.json"]},
+    {"template": "credentials/database"},
+    {"template": "cloud/access", "links": ["fake-cloud-config.json"]},
+    {"template": "cloud/config"},
+    {"template": "configuration/admin", "links": ["synthetic-users.json"]},
+    {"template": "database/users"},
+    {"template": "environment/production-backup", "links": ["database.config.copy", "production.settings.old"]},
+    {"template": "database/config"},
+    {"template": "configuration/settings", "links": ["admin.private.config.fake"]},
+    {"template": "configuration/admin-private", "links": ["ssh/config.copy"]},
+    {"template": "credentials/ssh"},
+    {"template": "environment/aws-copy", "links": ["cloud.credentials.backup"]},
+    {"template": "cloud/credentials-backup", "links": ["backup-full.zip"]},
+    {"template": "archive/backup"},
+    {"template": "notice/ethical"},
+    {"template": "notice/security"}
+  ]
+}

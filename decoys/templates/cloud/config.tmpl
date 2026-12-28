@@ -1,0 +1,8 @@
+{
+  "provider": "example-cloud",
+  "endpoint": {{json (print "https://api." .Company.Domain)}},
+  "bucket": {{json (print .Company.Slug "-backups")}},
+  "access_key_id": {{json (print .Company.Slug "-backup")}},
+  "secret_access_key": {{json (canary "cloud_access_key")}},
+  "related": {{json .LinkPaths}}
+}

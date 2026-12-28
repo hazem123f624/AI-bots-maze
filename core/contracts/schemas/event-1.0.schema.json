@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsf.local/schemas/event-1.0.schema.json",
+  "title": "DSF security event, version 1.0",
+  "description": "Normative wire contract. Byte-size limits that JSON Schema cannot express are defined in docs/api/EVENT_SCHEMA.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "schema_version", "project_id", "agent_id", "event_type", "severity", "timestamp", "source"],
+  "properties": {
+    "event_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{7,127}$", "not": { "pattern": "[\\r\\n]" } },
+    "schema_version": { "const": "1.0" },
+    "project_id": { "$ref": "#/$defs/identifier" },
+    "agent_id": { "$ref": "#/$defs/identifier" },
+    "event_type": {
+      "enum": [
+        "decoy.file.discovered",
+        "decoy.file.accessed",
+        "decoy.file.metadata_accessed",
+        "decoy.file.opened",
+        "decoy.file.read",
+        "decoy.file.modified",
+        "decoy.file.deleted",
+        "decoy.archive.accessed",
+        "decoy.database.accessed",
+        "credential.discovered",
+        "credential.read",
+        "credential.copied",
+        "credential.usage_attempted",
+        "credential.usage_confirmed",
+        "filesystem.path_traversal_attempted",
+        "monitoring.coverage_unavailable",
+        "agent.connected",
+        "agent.disconnected",
+        "agent.sync_failed"
+      ]
+    },
+    "severity": { "enum": ["info", "low", "medium", "high", "critical"] },
+    "resource_id": { "$ref": "#/$defs/identifier" },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[2-9][0-9]{3}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "not": { "pattern": "[\\r\\n]" }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["integration"],
+      "properties": {
+        "integration": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$", "not": { "pattern": "[\\r\\n]" } },
+        "process": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "environment": { "$ref": "#/$defs/identifier" },
+        "actor_ref": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,63}$", "not": { "pattern": "[\\r\\n]" } },
+      "additionalProperties": {
+        "type": ["string", "number", "boolean", "null"],
+        "maxLength": 1024,
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["event_type"],
+        "properties": { "event_type": { "pattern": "^(decoy|credential)\\." } }
+      },
+      "then": { "required": ["resource_id"] }
+    }
+  ],
+  "$defs": {
+    "identifier": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$", "not": { "pattern": "[\\r\\n]" } }
+  }
+}

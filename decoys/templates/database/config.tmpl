@@ -1,0 +1,12 @@
+[primary]
+driver = postgresql
+host = db-primary.{{.Company.Domain}}
+port = 5432
+name = {{.Company.Slug}}
+user = app_service
+password = {{canary "database_password"}}
+
+[replica]
+host = 192.0.2.41
+{{range .Links}}; see {{.Path}}
+{{end -}}

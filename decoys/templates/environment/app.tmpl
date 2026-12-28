@@ -1,0 +1,12 @@
+APP_NAME={{.Company.Slug}}
+APP_ENV=production
+APP_URL=https://{{.Company.Domain}}
+DB_CONNECTION=pgsql
+DB_HOST=db-primary.{{.Company.Domain}}
+DB_PORT=5432
+DB_DATABASE={{.Company.Slug}}
+DB_USERNAME=app_service
+DB_PASSWORD={{canary "database_password"}}
+API_TOKEN={{canary "api_token"}}
+{{range .Links}}# see {{.Path}}
+{{end -}}

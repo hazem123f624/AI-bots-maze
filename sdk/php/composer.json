@@ -1,0 +1,23 @@
+{
+    "name": "dsf/sdk",
+    "description": "PHP adapter for the Deception Security Framework Local Agent",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": { "Dsf\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Dsf\\Tests\\": "tests/" }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

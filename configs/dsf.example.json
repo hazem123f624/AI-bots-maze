@@ -1,0 +1,52 @@
+{
+  "project_id": "project_example",
+  "agent_id": "agent_local",
+  "environment": "development",
+  "logging": {
+    "level": "info",
+    "format": "json"
+  },
+  "events": {
+    "queue_size": 1024,
+    "batch_size": 64,
+    "flush_interval": "1s",
+    "dedup_window": 8192,
+    "max_attempts": 5,
+    "retry_base_delay": "200ms",
+    "retry_max_delay": "10s",
+    "sink_timeout": "5s"
+  },
+  "registry": {
+    "max_resources": 10000,
+    "max_canaries": 10000
+  },
+  "decoys": {
+    "data_dir": "",
+    "max_bytes": 16777216,
+    "max_sets": 64
+  },
+  "agent": {
+    "socket": "",
+    "socket_mode": "0600",
+    "watch": true,
+    "poll_interval": "30s",
+    "flood_window": "1m"
+  },
+  "storage": {
+    "max_events": 50000,
+    "max_bytes": 67108864,
+    "retention": "168h",
+    "sent_retention": "24h"
+  },
+  "sync": {
+    "server_url": "",
+    "token_file": "",
+    "ca_file": "",
+    "interval": "5s",
+    "batch_size": 100,
+    "timeout": "15s",
+    "retry_base_delay": "1s",
+    "retry_max_delay": "5m",
+    "heartbeat_interval": "1m"
+  }
+}
