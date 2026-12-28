@@ -24,6 +24,7 @@
   dashboard.
 - Phase 7: security review and fixes, load tests, Docker Compose, systemd units,
   release script, CI jobs, installation and operation guides.
+- Step-by-step guide for using DSF in a new project.
 
 ### Changed
 - The agent uploads to `/api/v1/events/batch` and sends heartbeats with health
