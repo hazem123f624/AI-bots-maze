@@ -2,6 +2,10 @@
 
 ## 1.0.0-rc.1 (not released)
 
+### Security
+- Require Go 1.26.12 or newer and build CI with the newest 1.27 patch release,
+  fixing GO-2026-7051 and GO-2026-7052 in the standard library.
+
 ### Added
 - Phase 0 documents: architecture, plan, decisions, threat model, security
   requirements, event schema reference.

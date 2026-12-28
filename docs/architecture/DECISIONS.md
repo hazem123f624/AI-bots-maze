@@ -13,7 +13,8 @@ only with their first code.
 ## ADR-002 Go 1.26 or newer — accepted
 Uses `os.Root` (Phase 2), `slog.DiscardHandler`, `sync.WaitGroup.Go` and
 `testing.B.Loop`. 1.26 and 1.27 are the releases supported upstream at the time
-of writing.
+of writing. The minimum is 1.26.12 (1.27.5 on the 1.27 line): earlier patches
+have `net/http` vulnerabilities GO-2026-7051 and GO-2026-7052.
 
 ## ADR-003 Module path `dsf.local/dsf` — proposed
 No public repository exists yet. Rename before publishing any Go package.

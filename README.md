@@ -41,7 +41,7 @@ bin/dsf-agent decoys create -config dsf.json
 
 ## Build and test
 
-Go 1.26 or newer, `make`, a C compiler for the race detector, PostgreSQL 16 for
+Go 1.26.12 or newer, `make`, a C compiler for the race detector, PostgreSQL 16 for
 the server tests, Node.js 22 for the dashboard.
 
 ```bash

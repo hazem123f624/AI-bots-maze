@@ -25,7 +25,7 @@ A **canary** is a fake key. It opens nothing, so anyone who uses it was snooping
 
 - This guide expects DSF in `~/Desktop/AI-bots-maze`. If yours is elsewhere,
   change that path in the commands.
-- You need Linux, `make`, Go 1.26 or newer, Node.js 22, PHP 8.2 or newer,
+- You need Linux, `make`, Go 1.26.12 or newer, Node.js 22, PHP 8.2 or newer,
   Composer and PostgreSQL 16.
 - You will use **three terminals**: one for the server, one for the agent, one
   for your project.
